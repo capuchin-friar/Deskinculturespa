@@ -206,6 +206,9 @@
 }
 
 .slots-empty {
+    min-height: min(40vh, 320px);
+    display: grid;
+    place-items: center;
     padding: 48px 16px;
     text-align: center;
     color: #6b7c72;

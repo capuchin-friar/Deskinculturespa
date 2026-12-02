@@ -60,6 +60,18 @@
   gap: 16px;
 }
 
+.catalog-list:has(> .catalog-intro) {
+  min-height: min(48vh, 420px);
+  align-items: center;
+  justify-content: center;
+}
+
+.catalog-list > .catalog-intro {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+
 .catalog-card {
   position: relative;
   display: flex;

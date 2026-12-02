@@ -15,9 +15,6 @@ import {
   FiBookmark,
   FiCalendar,
   FiClock,
-  FiCreditCard,
-  FiDollarSign,
-  FiEdit3,
   FiHeadphones,
   FiMapPin,
   FiPackage,
@@ -31,19 +28,7 @@ import "./styles/orders.css";
 import "./styles/order-detail.css";
 import "./styles/booking-detail.css";
 import "./styles/mobile.css";
-
-const sampleAccount = {
-  name: "Amara Okafor",
-  email: "amara.okafor@example.com",
-  address: [
-    "Amara Okafor",
-    "18 Palm Avenue",
-    "Independence Layout",
-    "Enugu, Enugu State",
-    "+234 800 000 0000",
-  ],
-  storeCredit: 0,
-};
+import "./styles/empty-list.css";
 
 export default function Page() {
   const params = useParams();
@@ -582,7 +567,8 @@ function Appointments() {
                 : null;
               const validDate =
                 appointmentDate && !Number.isNaN(appointmentDate.getTime());
-              const status = String(appointment.status || "pending");
+              const status = String(appointment.status || "pending").toLowerCase();
+              const payment = String(appointment.payment_status || "pending").toLowerCase();
               const mode = String(appointment.mode || "consultation");
               const ModeIcon =
                 mode.toLowerCase() === "video"
@@ -600,51 +586,62 @@ function Appointments() {
                     <FiCalendar />
                   </div>
                   <div className="customer-appointment__main">
-                    <h2 className="customer-appointment__title">
-                      {appointmentTitle(appointment)}
-                    </h2>
-                    <p className="customer-appointment__id">
-                      Appointment #{appointment.id}
-                    </p>
-                    <div className="customer-appointment__facts">
-                      <span>
-                        <ModeIcon aria-hidden="true" />
-                        {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                      </span>
-                      <span>
-                        <FiClock aria-hidden="true" />
-                        {appointment.duration_minutes
-                          ? `${appointment.duration_minutes} minutes`
-                          : "Duration not set"}
-                      </span>
-                      <span>
-                        <FiDollarSign aria-hidden="true" />
-                        {formatCustomerPrice(appointment.amount)}
-                      </span>
-                      <span>
-                        <FiCreditCard aria-hidden="true" />
-                        {formatStatus(appointment.payment_status)}
-                      </span>
+                    <div className="customer-appointment__top">
+                      <div>
+                        <h2 className="customer-appointment__title">
+                          {appointmentTitle(appointment)}
+                        </h2>
+                        <p className="customer-appointment__id">
+                          Appointment #{appointment.id}
+                        </p>
+                      </div>
+                      <div className="customer-appointment__badges">
+                        <span
+                          className={`customer-appointment__status customer-appointment__status--${status.replace(/[^a-z]+/g, "-")}`}
+                        >
+                          {formatStatus(status)}
+                        </span>
+                        <span
+                          className={`customer-appointment__status customer-appointment__status--${payment.replace(/[^a-z]+/g, "-")}`}
+                        >
+                          {formatStatus(payment)}
+                        </span>
+                      </div>
                     </div>
-                    <span
-                      className={`customer-appointment__status customer-appointment__status--${status.toLowerCase().replace(/[^a-z]+/g, "-")}`}
-                    >
-                      {formatStatus(status)}
-                    </span>
                     <p className="customer-appointment__date">
                       {validDate
                         ? appointmentDate.toLocaleString(undefined, {
-                            weekday: "long",
+                            weekday: "short",
                             day: "numeric",
-                            month: "long",
+                            month: "short",
                             year: "numeric",
                             hour: "numeric",
                             minute: "2-digit",
                           })
-                        : "Appointment time not scheduled"}
+                        : "Time not scheduled yet"}
                     </p>
+                    <div className="customer-appointment__facts">
+                      <span>
+                        <ModeIcon aria-hidden="true" />
+                        {appointmentModeNames[mode.toLowerCase()] || mode}
+                      </span>
+                      {appointment.duration_minutes ? (
+                        <span>
+                          <FiClock aria-hidden="true" />
+                          {appointment.duration_minutes} min
+                        </span>
+                      ) : null}
+                      <span>{formatCustomerPrice(appointment.amount)}</span>
+                    </div>
                   </div>
                   <div className="customer-appointment__actions">
+                    <button
+                      className="customer-appointment__details-link"
+                      type="button"
+                      onClick={() => setSelectedAppointmentId(appointment.id)}
+                    >
+                      See details
+                    </button>
                     {isPaidConsultation(appointment) ? (
                       <Link
                         className="customer-appointment__service-link"
@@ -653,13 +650,6 @@ function Appointments() {
                         Choose a service
                       </Link>
                     ) : null}
-                    <button
-                      className="customer-order__details-link"
-                      type="button"
-                      onClick={() => setSelectedAppointmentId(appointment.id)}
-                    >
-                      See details
-                    </button>
                   </div>
                 </article>
               );
@@ -1251,76 +1241,117 @@ function Bookings() {
   );
 }
 
+function accountInitials(name) {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "DC";
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
 function AccountOverview() {
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const { data } = await baseApi.get("customers/me");
+        if (!data?.success || !data.data) {
+          throw new Error(data?.message || "Could not load your account.");
+        }
+        if (!cancelled) setProfile(data.data);
+      } catch (loadError) {
+        if (!cancelled) {
+          setProfile(null);
+          setError(loadError.message || "Could not load your account.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const name = [profile?.fname, profile?.lname].filter(Boolean).join(" ").trim() || "Your account";
+  const email = profile?.email || "";
+  const phone = profile?.phone || "";
+
   return (
     <section
       className="customer-account-overview"
       aria-labelledby="customer-account-overview-title"
     >
       <header className="customer-account-overview__header">
-        <h1 id="customer-account-overview-title">Account Overview</h1>
+        <h1 id="customer-account-overview-title">Account</h1>
+        <p>Your details, credit, and email preferences.</p>
       </header>
 
-      <div className="customer-account-overview__grid">
-        <article className="customer-account-option">
-          <h2 className="customer-account-option__heading">Account Details</h2>
-          <div className="customer-account-option__body">
-            <p className="customer-account-option__primary">{sampleAccount.name}</p>
-            <p className="customer-account-option__muted">{sampleAccount.email}</p>
-          </div>
-        </article>
-
-        <article className="customer-account-option">
-          <div className="customer-account-option__heading-row">
-            <h2 className="customer-account-option__heading">Address Book</h2>
-            <FiEdit3
-              className="customer-account-option__edit-icon"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="customer-account-option__body">
-            <p className="customer-account-option__primary">
-              Your default shipping address:
-            </p>
-            <address className="customer-account-option__address">
-              {sampleAccount.address.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </address>
-          </div>
-        </article>
-
-        <article className="customer-account-option">
-          <h2 className="customer-account-option__heading">Store Credit</h2>
-          <div className="customer-account-option__body">
-            <p className="customer-account-option__credit">
-              <FiCreditCard aria-hidden="true" />
-              <span>
-                Store credit balance:{" "}
-                <strong>{formatCustomerPrice(sampleAccount.storeCredit)}</strong>
+      {loading ? (
+        <p className="customer-account-overview__status">Loading your account…</p>
+      ) : error ? (
+        <p className="customer-account-overview__status" role="alert">{error}</p>
+      ) : (
+        <div className="customer-account-overview__grid">
+          <article className="customer-account-option">
+            <h2 className="customer-account-option__heading">Profile</h2>
+            <div className="customer-account-option__body customer-account-option__body--profile">
+              <span className="customer-account-option__avatar" aria-hidden="true">
+                {accountInitials(name)}
               </span>
-            </p>
-          </div>
-        </article>
+              <div>
+                <p className="customer-account-option__primary">{name}</p>
+                {email ? <p className="customer-account-option__muted">{email}</p> : null}
+                {phone ? <p className="customer-account-option__muted">{phone}</p> : (
+                  <p className="customer-account-option__muted">No phone number saved</p>
+                )}
+              </div>
+            </div>
+          </article>
 
-        <article className="customer-account-option">
-          <h2 className="customer-account-option__heading">
-            Newsletter Preferences
-          </h2>
-          <div className="customer-account-option__body customer-account-option__body--newsletter">
-            <p className="customer-account-option__primary">
-              Manage your email communications to stay updated with the latest
-              news and offers.
-            </p>
-            <Link
-              className="customer-account-option__link"
-              href="/newsletter"
-            >
-              Edit newsletter preferences
-            </Link>
-          </div>
-        </article>
-      </div>
+          <article className="customer-account-option">
+            <h2 className="customer-account-option__heading">Shipping address</h2>
+            <div className="customer-account-option__body">
+              <p className="customer-account-option__muted">
+                No shipping address is saved on this account yet. One will be added when you place an order.
+              </p>
+            </div>
+          </article>
+
+          <article className="customer-account-option">
+            <h2 className="customer-account-option__heading">Store credit</h2>
+            <div className="customer-account-option__body">
+              <p className="customer-account-option__credit">
+                {formatCustomerPrice(0)}
+              </p>
+              <p className="customer-account-option__muted">Available to use on your next order.</p>
+            </div>
+          </article>
+
+          <article className="customer-account-option">
+            <h2 className="customer-account-option__heading">Newsletter</h2>
+            <div className="customer-account-option__body customer-account-option__body--newsletter">
+              <p className="customer-account-option__muted">
+                Choose how you’d like to hear about treatments, offers, and studio news.
+              </p>
+              <Link className="customer-account-option__link" href="/newsletter">
+                Manage preferences
+              </Link>
+            </div>
+          </article>
+        </div>
+      )}
     </section>
   );
 }

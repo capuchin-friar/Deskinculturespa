@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { IoEyeOffOutline, IoEyeOutline, IoLeafOutline } from "react-icons/io5";
-import useToggler from "@/src/hooks/toggler";
 import "./auth-page.css";
 
 function getResponseMessage(payload, fallback) {
@@ -15,13 +14,31 @@ function getResponseMessage(payload, fallback) {
   return fallback;
 }
 
+function isSafeNext(next) {
+  if (!next || typeof next !== "string") return false;
+  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return false;
+  let pathname = next;
+  try {
+    pathname = new URL(next, "http://deskinculture.local").pathname;
+  } catch {
+    pathname = next.split("?")[0];
+  }
+  if (pathname === "/login" || pathname === "/register") return false;
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return false;
+  return true;
+}
+
 function getDestination() {
   const params = new URLSearchParams(window.location.search);
   const next = params.get("next");
-  if (next?.startsWith("/") && !next.startsWith("//")) return next;
+  if (isSafeNext(next)) return next;
 
   if (params.get("page") === "product" && params.get("data")) {
     return `/store/${encodeURIComponent(params.get("data"))}`;
+  }
+
+  if (params.get("page") === "package" && params.get("data")) {
+    return `/packages/${encodeURIComponent(params.get("data"))}`;
   }
 
   return "/store";
@@ -29,8 +46,8 @@ function getDestination() {
 
 export default function AuthPage({ mode }) {
   const isRegister = mode === "register";
-  const router = useRouter();
-  const { refreshCart } = useToggler();
+  const searchParams = useSearchParams();
+  const authSwitchHref = `${isRegister ? "/login" : "/register"}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -80,12 +97,8 @@ export default function AuthPage({ mode }) {
         );
       }
 
-      try {
-        await refreshCart();
-      } catch (cartError) {
-        console.error("Could not load cart after sign in", cartError);
-      }
-      router.replace(getDestination());
+      window.location.assign(getDestination());
+      return;
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -189,7 +202,7 @@ export default function AuthPage({ mode }) {
 
           <p className="dsc-auth-switch">
             {isRegister ? "Already have an account? " : "New to Deskinculture? "}
-            <Link href={isRegister ? "/login" : "/register"}>{isRegister ? "Sign in" : "Create an account"}</Link>
+            <Link href={authSwitchHref}>{isRegister ? "Sign in" : "Create an account"}</Link>
           </p>
           <p className="dsc-auth-legal">By continuing, you agree to our care being personal, considered, and always yours.</p>
         </div>

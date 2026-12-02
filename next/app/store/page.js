@@ -86,7 +86,9 @@ export default function Store({ }) {
         <>
             <div className="customer-store">
                 <div className="customer-store-product-card-cnt">
-                    {
+                    {filteredProducts.length === 0 ? (
+                        <p className="customer-store-empty-copy">No products to show.</p>
+                    ) : (
                         filteredProducts.map((p, i) =>
                             <div key={i} className="customer-store-product-card shadow-sm">
                                 <div className="customer-store-product-thumbnail" style={{
@@ -135,7 +137,7 @@ export default function Store({ }) {
 
                             </div>
                         )
-                    }
+                    )}
                 </div>
             </div>
         </>

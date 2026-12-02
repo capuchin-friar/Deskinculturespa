@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "../shared/database";
 import { OrderModel } from "../shared/models/order";
 import { generatePaystackSignature } from "../shared/paystack";
+import { notifyAdminsOfPayment } from "../shared/notifyPaidOrder";
 
 export const runtime = "nodejs";
 
@@ -274,6 +275,18 @@ export async function POST(request: NextRequest) {
     });
 
     await client.query("COMMIT");
+
+    void notifyAdminsOfPayment({
+      kind: "product",
+      customerId: resolvedCustomerId,
+      reference,
+      amount: getNumber(verifiedData.amount) / 100 || subtotal + shippingFee + tax + charges,
+      items: items.map((item) => ({
+        name: `Product #${item.item_id}`,
+        amount: item.total_price,
+        quantity: item.units,
+      })),
+    });
 
     return NextResponse.json(
       { success: true, message: "Webhook processed successfully" },

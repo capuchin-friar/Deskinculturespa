@@ -165,9 +165,10 @@
 }
 
 .product-list-empty {
-    padding: 28px 14px !important;
+    padding: 80px 14px !important;
     color: #6b7a70;
     text-align: center;
+    vertical-align: middle;
 }
 
 .product-list-actions-th {

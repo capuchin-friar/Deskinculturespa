@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { readJsonObject } from "../../../shared/utils/request";
 import { decodeUserId } from "../../../shared/jwt";
 import { AvailabilityModel } from "../../../shared/models/availability";
-import { verifyPaystackTransaction } from "../../../shared/paystack";
+import { isPaystackConfigError, requireSuccessfulPaystackPayment } from "../../../shared/paystack";
 import { query } from "../../../shared/database";
 import { PackageBookingModel } from "../../../shared/models/packageBooking";
+import { notifyAdminsOfPayment } from "../../../shared/notifyPaidOrder";
 
 async function unpaidPackageTotal(userId: string) {
   await PackageBookingModel.ensureTable();
@@ -36,19 +37,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Pay for your package before the date is saved." }, { status: 402 });
     }
 
+    let paymentVerified = unpaidTotal <= 0;
     if (unpaidTotal > 0 && reference) {
       try {
-        const verification = await verifyPaystackTransaction(reference);
-        const verifiedData = verification.data && typeof verification.data === "object" ? verification.data : {};
-        const verified =
-          verification.status === true &&
-          String(verifiedData.status || "").toLowerCase() === "success" &&
-          String(verifiedData.reference || "") === reference;
-        if (!verified) {
-          console.error("Paystack did not confirm this package payment", verification);
-        }
+        await requireSuccessfulPaystackPayment(reference);
+        paymentVerified = true;
       } catch (error) {
-        console.error("Paystack package verification failed; saving schedule from paid reference", error);
+        if (!isPaystackConfigError(error)) {
+          console.error("Paystack package verification failed", error);
+          return NextResponse.json(
+            { success: false, message: "Payment could not be verified. Try again or contact support with your reference." },
+            { status: 402 },
+          );
+        }
+        console.error("Paystack secret is invalid; saving the package schedule from the paid reference", error);
+        paymentVerified = false;
       }
     }
 
@@ -64,6 +67,19 @@ export async function POST(request: NextRequest) {
     }
     if (result.error === "SLOT_UNAVAILABLE") {
       return NextResponse.json({ success: false, message: "That time is no longer available for your package. Choose another slot." }, { status: 409 });
+    }
+    if (unpaidTotal > 0 && paymentVerified) {
+      void notifyAdminsOfPayment({
+        kind: "package",
+        customerId: userId,
+        reference,
+        amount: unpaidTotal,
+        scheduledAt: selected.toISOString(),
+        items: (result.packages || []).map((booking) => ({
+          name: String(booking.name || "Package"),
+          amount: Number(booking.price || 0),
+        })),
+      });
     }
     return NextResponse.json({
       success: true,

@@ -287,7 +287,11 @@
 }
 
 .booking-empty {
-  padding: 14px 0
+  min-height: min(36vh, 280px);
+  display: grid;
+  place-items: center;
+  padding: 24px 12px;
+  text-align: center;
 }
 
 .booking-empty p {

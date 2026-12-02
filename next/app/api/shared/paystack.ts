@@ -1,5 +1,23 @@
 import { createHmac } from "node:crypto";
 
+export class PaystackConfigError extends Error {
+  readonly isPaystackConfig = true as const;
+
+  constructor(message: string) {
+    super(message);
+    this.name = "PaystackConfigError";
+  }
+}
+
+export function isPaystackConfigError(error: unknown): error is PaystackConfigError {
+  return Boolean(
+    error &&
+      typeof error === "object" &&
+      "isPaystackConfig" in error &&
+      (error as { isPaystackConfig?: boolean }).isPaystackConfig,
+  );
+}
+
 export function generatePaystackSignature(
   payload: string | Buffer,
   secret: string,
@@ -17,7 +35,7 @@ export function getPaystackSecret(): string {
 export async function verifyPaystackTransaction(reference: string) {
   const secret = getPaystackSecret();
   if (!secret) {
-    throw new Error("Missing Paystack secret");
+    throw new PaystackConfigError("Missing Paystack secret");
   }
 
   const response = await fetch(
@@ -36,8 +54,30 @@ export async function verifyPaystackTransaction(reference: string) {
 
   if (!response.ok) {
     const detail = payload?.message ? `: ${payload.message}` : "";
-    throw new Error(`Paystack verification failed with status ${response.status}${detail}`);
+    const message = `Paystack verification failed with status ${response.status}${detail}`;
+    if (response.status === 401 || response.status === 403) {
+      throw new PaystackConfigError(message);
+    }
+    throw new Error(message);
   }
 
   return payload || { status: false, message: "Empty Paystack response" };
+}
+
+export async function requireSuccessfulPaystackPayment(reference: string) {
+  const verification = await verifyPaystackTransaction(reference);
+  const data =
+    verification.data && typeof verification.data === "object" && !Array.isArray(verification.data)
+      ? verification.data
+      : {};
+  const verified =
+    verification.status === true &&
+    String(data.status || "").toLowerCase() === "success" &&
+    String(data.reference || "") === reference;
+
+  if (!verified) {
+    throw new Error(String(verification.message || "Paystack did not confirm this payment"));
+  }
+
+  return data;
 }

@@ -1,136 +1,201 @@
+.customer-account-overview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #363636;
+}
+
+.customer-account-overview__header {
+  padding: 16px 18px 13px;
+  border-bottom: 1px solid #ededed;
+}
+
+.customer-account-overview__header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.customer-account-overview__header p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.customer-account-overview__status {
+  display: grid;
+  place-items: center;
+  min-height: min(40vh, 320px);
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.customer-account-overview__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 14px;
+}
+
+.customer-account-option {
+  overflow: hidden;
+  border: 1px solid #e4e7e4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.customer-account-option__heading,
+.customer-account-option__heading-row {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid #ededed;
+  color: #363636;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.customer-account-option__heading-row .customer-account-option__heading {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.customer-account-option__body {
+  padding: 16px;
+}
+
+.customer-account-option__body--profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.customer-account-option__avatar {
+  display: grid;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--soft-green);
+  color: var(--brand-dark);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.customer-account-option__primary {
+  margin: 0;
+  color: #222;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.customer-account-option__muted {
+  margin: 6px 0 0;
+  color: #6f6f76;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.customer-account-option__address {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 0;
+  color: #6f6f76;
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.customer-account-option__address span {
+  display: block;
+}
+
+.customer-account-option__credit {
+  margin: 0;
+  color: var(--brand-green);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.customer-account-option__body--newsletter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.customer-account-option__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--brand-green);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.customer-account-option__link:hover,
+.customer-account-option__link:focus-visible {
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.92;
+}
+
+.customer-account-option__link:focus-visible {
+  outline: 2px solid var(--brand-green);
+  outline-offset: 3px;
+}
+
 @media screen and (min-width: 1024px) {
   .customer-account-overview {
-    min-width: 0;
     flex: 1;
-    overflow: hidden;
-    border: 1px solid #e8e8e8;
-    border-radius: 8px;
-    background: #fff;
-    color: #363636;
   }
 
   .customer-account-overview__header {
-    padding: 16px 22px 13px; 
-    border-bottom: 1px solid #ededed;
+    padding: 16px 22px 13px;
   }
 
   .customer-account-overview__header h1 {
-    margin: 0;
     font-size: 25px;
-    font-weight: 650;
-    line-height: 1.3;
   }
 
   .customer-account-overview__grid {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 16px;
     padding: 20px;
-  }
-
-  .customer-account-option {
-    min-height: 190px;
-    overflow: hidden;
-    border: 1px solid #d7d7d7;
-    border-radius: 6px;
-    background: #fff;
   }
 
   .customer-account-option__heading,
   .customer-account-option__heading-row {
-    display: flex;
-    min-height: 56px;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0;
+    min-height: 52px;
     padding: 0 18px;
-    border-bottom: 1px solid #d7d7d7;
-    color: #363636;
-    font-size: 15px;
-    font-weight: 650;
-    text-transform: uppercase;
-  }
-
-  .customer-account-option__heading-row .customer-account-option__heading {
-    min-height: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .customer-account-option__edit-icon {
-    width: 19px;
-    height: 19px;
-    color: var(--brand-green);
+    font-size: 13px;
   }
 
   .customer-account-option__body {
     padding: 18px;
-  }
-
-  .customer-account-option__primary {
-    margin: 0;
-    color: #363636;
-    font-size: 17px;
-    line-height: 1.45;
-  }
-
-  .customer-account-option__muted {
-    margin: 5px 0 0;
-    color: #808087;
-    font-size: 15px;
-    overflow-wrap: anywhere;
-  }
-
-  .customer-account-option__address {
-    display: flex;
-    flex-direction: column;
-    margin-top: 6px;
-    color: #808087;
-    font-size: 15px;
-    font-style: normal;
-    line-height: 1.4;
-  }
-
-  .customer-account-option__credit {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    color: var(--brand-green);
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  .customer-account-option__credit svg {
-    flex: 0 0 20px;
-    width: 20px;
-    height: 20px;
-  }
-
-  .customer-account-option__body--newsletter {
-    display: flex;
-    min-height: 132px;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 18px;
-  }
-
-  .customer-account-option__link {
-    color: var(--brand-green);
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .customer-account-option__link:hover,
-  .customer-account-option__link:focus-visible {
-    color: var(--brand-dark);
-    text-decoration: underline;
-  }
-
-  .customer-account-option__link:focus-visible {
-    outline: 2px solid var(--brand-green);
-    outline-offset: 3px;
   }
 }

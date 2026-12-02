@@ -1,0 +1,52 @@
+.customer-account-page {
+  min-height: calc(100dvh - 120px);
+}
+
+.customer-appointments,
+.customer-bookings,
+.customer-orders {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 160px);
+}
+
+.customer-appointments--detail,
+.customer-bookings--detail,
+.customer-orders--detail {
+  min-height: 0;
+}
+
+.customer-appointments__content,
+.customer-bookings__content,
+.customer-orders__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.customer-appointments__list:has(> .customer-appointments__message),
+.customer-bookings__list:has(> .customer-bookings__message),
+.customer-orders__list:has(> .customer-orders__empty) {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: min(52vh, 420px);
+}
+
+.customer-appointments__message,
+.customer-bookings__message,
+.customer-orders__empty {
+  width: 100%;
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--text-muted, #6f6f76);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.customer-appointments__message--error,
+.customer-bookings__message--error {
+  color: #b42318;
+}

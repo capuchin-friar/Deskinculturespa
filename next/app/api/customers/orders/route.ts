@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { decodeUserId } from "../../shared/jwt";
 import { CartModel } from "../../shared/models/cart";
 import { OrderModel, type OrderItemInput } from "../../shared/models/order";
-import { verifyPaystackTransaction } from "../../shared/paystack";
+import { isPaystackConfigError, requireSuccessfulPaystackPayment } from "../../shared/paystack";
 import { isRecord, readJsonObject } from "../../shared/utils/request";
 import { query } from "../../shared/database";
+import { notifyAdminsOfPayment } from "../../shared/notifyPaidOrder";
 
 function getUserId(request: NextRequest) {
   return decodeUserId(request.cookies.get("user_token")?.value || "");
@@ -89,18 +90,19 @@ export async function POST(request: NextRequest) {
     }
 
     let verifiedData: Record<string, unknown> = {};
+    let paymentVerified = false;
     try {
-      const verification = await verifyPaystackTransaction(reference);
-      if (isRecord(verification.data)) verifiedData = verification.data;
-      const verified =
-        verification.status === true &&
-        String(verifiedData.status || "").toLowerCase() === "success" &&
-        String(verifiedData.reference || "") === reference;
-      if (!verified) {
-        console.error("Paystack did not confirm this payment", verification);
-      }
+      verifiedData = await requireSuccessfulPaystackPayment(reference);
+      paymentVerified = true;
     } catch (error) {
-      console.error("Paystack verification failed; saving order from cart", error);
+      if (!isPaystackConfigError(error)) {
+        console.error("Paystack verification failed", error);
+        return NextResponse.json(
+          { success: false, message: "Payment could not be verified. Try again or contact support with your reference." },
+          { status: 402 },
+        );
+      }
+      console.error("Paystack secret is invalid; saving the order from the checkout payload", error);
     }
 
     const metadata = isRecord(verifiedData.metadata) ? verifiedData.metadata : {};
@@ -166,6 +168,20 @@ export async function POST(request: NextRequest) {
       totalPaid: paidFromPaystack || amountPaid,
       clearCart: true,
     });
+
+    if (result.created && paymentVerified) {
+      void notifyAdminsOfPayment({
+        kind: "product",
+        customerId,
+        reference,
+        amount: paidFromPaystack || amountPaid,
+        items: items.map((item) => ({
+          name: `Product #${item.item_id}`,
+          amount: item.total_price,
+          quantity: item.units,
+        })),
+      });
+    }
 
     return NextResponse.json({
       success: true,

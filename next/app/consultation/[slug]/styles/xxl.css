@@ -21,6 +21,15 @@
 .consultation-offerings-heading h2 { margin: 8px 0 0; font-size: 30px; font-weight: 400; letter-spacing: -.03em; }
 .consultation-offerings-heading p { max-width: 360px; margin: 0; color: var(--text-muted); font-size: 12px; line-height: 1.7; }
 .consultation-offer-list { display: flex; flex-wrap: wrap; gap: 12px; }
+.consultation-offer-list:has(> .consultation-state) {
+  min-height: min(36vh, 280px);
+  align-items: center;
+  justify-content: center;
+}
+.consultation-state {
+  width: 100%;
+  text-align: center;
+}
 .consultation-offer-card { display: flex; flex: 1 1 calc(50% - 12px); min-width: 270px; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; border: 1px solid var(--border); background: #fcfdfb; overflow: hidden; }
 .consultation-offer-card img { width: 88px; height: 88px; flex: 0 0 88px; object-fit: cover; background: #e2e8df; }
 .consultation-offer-copy { flex: 1 1 auto; min-width: 0; }

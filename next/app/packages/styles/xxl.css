@@ -494,7 +494,7 @@
 .customer-store-empty {
     grid-column: 1 / -1;
 
-    min-height: 350px;
+    min-height: min(60vh, 520px);
 
     display: flex;
 

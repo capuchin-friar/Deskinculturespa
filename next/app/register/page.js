@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import AuthPage from "@/src/components/customer/AuthPage";
 
 export const metadata = {
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function RegisterPage() {
-  return <AuthPage mode="register" />;
+  return (
+    <Suspense fallback={null}>
+      <AuthPage mode="register" />
+    </Suspense>
+  );
 }

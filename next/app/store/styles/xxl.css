@@ -24,6 +24,23 @@
     flex-wrap: wrap;
 }
 
+.customer-store-product-card-cnt:has(> .customer-store-empty-copy) {
+    min-height: min(60vh, 520px);
+    align-items: center;
+    justify-content: center;
+}
+
+.customer-store-empty-copy {
+    width: 100%;
+    margin: 0;
+    padding: 24px 16px;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: center;
+}
+
 .customer-store-product-card{
     width: calc((100% / 4) - 10px);
     height: 400px;

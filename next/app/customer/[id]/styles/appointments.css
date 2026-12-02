@@ -1,3 +1,164 @@
+.customer-appointment {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e4e7e4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.customer-appointment__icon {
+  display: none;
+}
+
+.customer-appointment__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.customer-appointment__title {
+  margin: 0 0 4px;
+  color: #222;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.customer-appointment__id {
+  margin: 0;
+  color: #808087;
+  font-size: 13px;
+}
+
+.customer-appointment__badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.customer-appointment__status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f3f4f3;
+  color: #5b635c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.customer-appointment__status--pending {
+  background: #fff6e8;
+  color: #9a6700;
+}
+
+.customer-appointment__status--confirmed,
+.customer-appointment__status--paid,
+.customer-appointment__status--completed {
+  background: var(--soft-green);
+  color: var(--brand-dark);
+}
+
+.customer-appointment__status--cancelled,
+.customer-appointment__status--no-show,
+.customer-appointment__status--failed {
+  background: #f1f2f3;
+  color: #6a7078;
+}
+
+.customer-appointment__date {
+  margin: 10px 0 0;
+  color: #222;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.customer-appointment__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.customer-appointment__facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--off-white);
+  color: #4d564f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.customer-appointment__facts svg {
+  flex-shrink: 0;
+  color: var(--brand-green);
+}
+
+.customer-appointment__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.customer-appointment__actions:has(.customer-appointment__service-link:only-child),
+.customer-appointment__actions:has(.customer-appointment__details-link:only-child) {
+  grid-template-columns: 1fr;
+}
+
+.customer-appointment__details-link,
+.customer-appointment__service-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.customer-appointment__details-link {
+  border: 1px solid var(--brand-green);
+  background: #fff;
+  color: var(--brand-green);
+}
+
+.customer-appointment__service-link {
+  border: 1px solid var(--brand-green);
+  background: var(--brand-green);
+  color: #fff;
+}
+
+.customer-appointment__details-link:hover,
+.customer-appointment__service-link:hover {
+  opacity: 0.92;
+  text-decoration: none;
+}
+
+.customer-appointments__message {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.customer-appointments__message--error {
+  color: #b42318;
+}
+
 @media screen and (min-width: 1024px) {
   .customer-appointments {
     min-width: 0;
@@ -69,7 +230,8 @@
   }
 
   .customer-appointments__tab:focus-visible,
-  .customer-appointment__details summary:focus-visible {
+  .customer-appointment__details-link:focus-visible,
+  .customer-appointment__service-link:focus-visible {
     outline: 2px solid var(--brand-green);
     outline-offset: 3px;
   }
@@ -81,187 +243,31 @@
   }
 
   .customer-appointment {
-    display: grid;
-    grid-template-columns: 112px minmax(0, 1fr) auto;
-    gap: 18px;
-    min-height: 150px;
-    padding: 16px;
-    border: 1px solid #d7d7d7;
-    border-radius: 6px;
-    background: #fff;
-    transition: border-color 160ms ease, box-shadow 160ms ease;
-  }
-
-  .customer-appointment:hover {
-    border-color: #bfbfbf;
-    box-shadow: 0 3px 12px rgb(0 0 0 / 5%);
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px 18px;
+    padding: 18px;
   }
 
   .customer-appointment__icon {
     display: grid;
-    min-height: 116px;
+    grid-row: 1 / 3;
+    min-height: 88px;
     place-items: center;
-    border-radius: 4px;
+    border-radius: 10px;
     background: var(--soft-green);
     color: var(--brand-green);
-    font-size: 40px;
+    font-size: 32px;
   }
 
-  .customer-appointment__main {
-    min-width: 0;
+  .customer-appointment__actions {
+    grid-column: 2;
+    justify-content: end;
+    width: min(360px, 100%);
+    margin-left: auto;
   }
 
   .customer-appointment__title {
-    margin: 0 0 3px;
-    color: #363636;
     font-size: 18px;
-    font-weight: 600;
-    line-height: 1.4;
   }
-
-  .customer-appointment__id {
-    margin: 0;
-    color: #808087;
-    font-size: 14px;
-  }
-
-  .customer-appointment__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px 18px;
-    margin-top: 9px;
-    color: #666;
-    font-size: 13px;
-  }
-
-  .customer-appointment__facts span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .customer-appointment__facts svg {
-    color: var(--brand-green);
-  }
-
-  .customer-appointment__status {
-    display: inline-flex;
-    margin-top: 9px;
-    padding: 3px 7px;
-    border-radius: 3px;
-    background: var(--soft-green);
-    color: var(--brand-dark);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-
-  .customer-appointment__status--cancelled,
-  .customer-appointment__status--no-show {
-    background: #f1f2f3;
-    color: #6a7078;
-  }
-
-  .customer-appointment__status--completed {
-    background: #e9f5ec;
-    color: #176b2a;
-  }
-
-  .customer-appointment__date {
-    margin: 6px 0 0;
-    color: #363636;
-    font-size: 15px;
-    font-weight: 650;
-    line-height: 1.4;
-  }
-
-  .customer-appointment__details,
-  .customer-appointment .customer-order__details-link {
-    min-width: 94px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--brand-green);
-    font-size: 14px;
-    font-weight: 600;
-    text-align: right;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  .customer-appointment__details summary {
-    cursor: pointer;
-    list-style: none;
-    white-space: nowrap;
-  }
-
-  .customer-appointment__details summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .customer-appointment__details summary:hover,
-  .customer-appointment .customer-order__details-link:hover {
-    color: var(--brand-dark);
-    text-decoration: underline;
-  }
-
-  .customer-appointment__details-content {
-    width: 230px;
-    margin-top: 12px;
-    padding: 12px;
-    border: 1px solid #eee;
-    border-radius: 5px;
-    background: var(--off-white);
-    color: #555;
-    font-size: 13px;
-    font-weight: 400;
-    text-align: left;
-    white-space: normal;
-  }
-
-  .customer-appointment__details-content p {
-    margin: 0 0 8px;
-  }
-
-  .customer-appointment__details-content p:last-child {
-    margin-bottom: 0;
-  }
-
-  .customer-appointments__message {
-    margin: 0;
-    padding: 24px 12px;
-    color: var(--text-muted);
-    text-align: center;
-  }
-
-  .customer-appointments__message--error {
-    color: #b42318;
-  }
-}
-
-.customer-appointment__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.customer-appointment__service-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 94px;
-  padding: 8px 12px;
-  border-radius: 4px;
-  background: var(--brand-green);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.customer-appointment__service-link:hover {
-  text-decoration: underline;
 }

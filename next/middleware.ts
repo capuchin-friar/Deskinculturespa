@@ -14,35 +14,79 @@ function isAdminApi(pathname: string) {
   return pathname.startsWith("/api/admin/");
 }
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  if (!isAdminPage(pathname) && !isAdminApi(pathname)) {
-    return NextResponse.next();
-  }
+function pathMatches(pathname: string, base: string) {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
 
-  if (PUBLIC_ADMIN_PAGES.has(pathname) || PUBLIC_ADMIN_APIS.has(pathname)) {
-    return NextResponse.next();
-  }
+function isProtectedCustomerPage(pathname: string) {
+  return (
+    pathMatches(pathname, "/customer") ||
+    pathMatches(pathname, "/store/cart") ||
+    pathMatches(pathname, "/store/checkout") ||
+    pathMatches(pathname, "/booking") ||
+    pathMatches(pathname, "/consultation/schedule") ||
+    pathMatches(pathname, "/packages/schedule")
+  );
+}
 
-  const adminToken = request.cookies.get("admin_token")?.value;
-  if (adminToken) {
-    return NextResponse.next();
-  }
-
-  if (isAdminApi(pathname)) {
-    return NextResponse.json(
-      { success: false, message: "Authentication required" },
-      { status: 401 },
-    );
-  }
-
+function redirectToLogin(request: NextRequest, loginPath: string) {
   const loginUrl = request.nextUrl.clone();
-  loginUrl.pathname = "/admin/login";
+  loginUrl.pathname = loginPath;
   loginUrl.search = "";
-  loginUrl.searchParams.set("next", pathname);
+  const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+  loginUrl.searchParams.set("next", next);
   return NextResponse.redirect(loginUrl);
 }
 
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (isAdminPage(pathname) || isAdminApi(pathname)) {
+    if (PUBLIC_ADMIN_PAGES.has(pathname) || PUBLIC_ADMIN_APIS.has(pathname)) {
+      return NextResponse.next();
+    }
+
+    const adminToken = request.cookies.get("admin_token")?.value;
+    if (adminToken) {
+      return NextResponse.next();
+    }
+
+    if (isAdminApi(pathname)) {
+      return NextResponse.json(
+        { success: false, message: "Authentication required" },
+        { status: 401 },
+      );
+    }
+
+    return redirectToLogin(request, "/admin/login");
+  }
+
+  if (isProtectedCustomerPage(pathname)) {
+    const userToken = request.cookies.get("user_token")?.value;
+    if (userToken) {
+      return NextResponse.next();
+    }
+    return redirectToLogin(request, "/login");
+  }
+
+  return NextResponse.next();
+}
+
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: [
+    "/admin",
+    "/admin/:path*",
+    "/customer",
+    "/customer/:path*",
+    "/store/cart",
+    "/store/cart/:path*",
+    "/store/checkout",
+    "/store/checkout/:path*",
+    "/booking",
+    "/booking/:path*",
+    "/consultation/schedule",
+    "/consultation/schedule/:path*",
+    "/packages/schedule",
+    "/packages/schedule/:path*",
+  ],
 };
