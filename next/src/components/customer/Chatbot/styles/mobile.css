@@ -1,0 +1,29 @@
+@media (max-width: 480px) {
+  .dsc-chatbot {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dsc-chatbot-toggle {
+    width: 52px;
+    height: 52px;
+  }
+
+  .dsc-chatbot-panel {
+    position: fixed;
+    right: 10px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    width: auto;
+    height: min(70dvh, calc(100dvh - 96px));
+    margin: 0;
+  }
+
+  .dsc-chatbot-header h2 {
+    font-size: 16px;
+  }
+
+  .dsc-chatbot-bubble p {
+    font-size: 12px;
+  }
+}

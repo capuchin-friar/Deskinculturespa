@@ -1,0 +1,11 @@
+@media (min-width: 481px) and (max-width: 760px) {
+  .dsc-chatbot {
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .dsc-chatbot-panel {
+    width: min(360px, calc(100vw - 36px));
+    height: min(520px, calc(100dvh - 100px));
+  }
+}
